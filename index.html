@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7dfe6">
+<title>Um convite pra você 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fbe9ee; --bg2:#f3d6df;
+    --card:#fffaf8; --ink:#3b2a30; --muted:#9a8389;
+    --rose:#d9577f; --rose-dark:#c2416a; --rose-soft:#fbe3ea;
+    --line:#efdfe3; --chip:#f6eef0;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:radial-gradient(120% 80% at 0% 0%,#fde3ea 0%,transparent 60%),
+               radial-gradient(120% 80% at 100% 100%,#f6d3de 0%,transparent 60%),
+               linear-gradient(160deg,var(--bg1),var(--bg2));
+    min-height:100dvh;overflow-x:hidden;
+    display:flex;align-items:center;justify-content:center;
+    padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+  }
+  #petals{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .petal{position:absolute;top:-40px;font-size:18px;opacity:.75;animation:fall linear forwards}
+  @keyframes fall{
+    to{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.9}
+  }
+
+  .card{
+    position:relative;z-index:1;width:100%;max-width:400px;
+    background:var(--card);border-radius:var(--radius);
+    box-shadow:0 20px 50px -20px rgba(150,60,90,.35),0 2px 6px rgba(150,60,90,.08);
+    padding:32px 22px 26px;
+  }
+  .step{display:none;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+  .step.active{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+
+  h1{
+    font-family:"Playfair Display",Georgia,serif;font-weight:500;
+    color:var(--rose-dark);text-align:center;
+    font-size:clamp(28px,8vw,34px);line-height:1.15;margin:0 0 6px;
+  }
+  .sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 22px}
+  .label{font-size:13px;color:var(--muted);margin:18px 2px 8px;font-weight:500}
+
+  .btn{
+    display:block;width:100%;border:0;cursor:pointer;
+    font:600 16px Inter,sans-serif;letter-spacing:.3px;
+    min-height:54px;border-radius:999px;
+    background:var(--rose);color:#fff;
+    box-shadow:0 8px 18px -8px rgba(217,87,127,.7);
+    transition:transform .15s,background .2s,opacity .2s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{background:#f1e6e9;color:#c4b0b6;box-shadow:none;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--muted);box-shadow:none;font-weight:500;min-height:44px;margin-top:6px}
+
+  /* pergunta inicial */
+  .hero-emoji{font-size:54px;text-align:center;margin-bottom:10px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  .answers{position:relative;height:130px;margin-top:22px}
+  .answers .btn{position:absolute;left:0;right:0;top:0}
+  #noBtn{
+    top:66px;left:50%;right:auto;width:auto;transform:translateX(-50%);
+    padding:0 26px;min-height:44px;font-size:14px;
+    background:var(--chip);color:var(--muted);box-shadow:none;
+    transition:left .25s ease,top .25s ease;
+  }
+  #noBtn.fleeing{position:fixed;transform:none;z-index:5}
+  .no-msg{text-align:center;font-size:13px;color:var(--rose);min-height:18px;margin-top:6px}
+
+  /* calendário */
+  .cal{border:1px solid var(--line);border-radius:16px;padding:12px 10px 8px;background:#fff}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .cal-head span{font-weight:600;font-size:15px}
+  .nav{width:40px;height:40px;border:0;background:transparent;border-radius:50%;font-size:20px;color:var(--muted);cursor:pointer}
+  .nav:disabled{opacity:.25}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .dow{font-size:11px;color:var(--muted);padding:4px 0 6px;font-weight:500}
+  .day{
+    aspect-ratio:1;border:0;background:transparent;border-radius:50%;
+    font:500 15px Inter,sans-serif;color:var(--ink);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s,transform .15s;
+  }
+  .day:disabled{color:#d6c8cc;cursor:default}
+  .day.today{box-shadow:inset 0 0 0 1px var(--rose)}
+  .day.sel{background:var(--rose);color:#fff;transform:scale(1.05)}
+
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .chip{
+    min-height:44px;border:1px solid var(--line);background:var(--chip);
+    border-radius:999px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer;
+    transition:all .15s;
+  }
+  .chip.sel{background:var(--rose);border-color:var(--rose);color:#fff}
+
+  /* comida */
+  .foods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+  .food{
+    border:1px solid var(--line);background:#fff;border-radius:16px;
+    padding:16px 8px 12px;cursor:pointer;font:500 14px Inter,sans-serif;color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .15s;
+  }
+  .food i{font-style:normal;font-size:32px;line-height:1}
+  .food.sel{border-color:var(--rose);background:var(--rose-soft);box-shadow:0 0 0 2px var(--rose) inset}
+
+  /* final */
+  .summary{background:#fdf5f7;border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin:4px 0 18px}
+  .row{display:flex;align-items:center;gap:14px;padding:12px 0;font-size:16px}
+  .row+.row{border-top:1px dashed var(--line)}
+  .row b{font-size:22px;width:28px;text-align:center}
+  .closing{font-family:"Playfair Display",serif;font-size:21px;color:var(--rose-dark);text-align:center;margin:0 0 16px}
+  .footnote{font-size:11.5px;color:var(--muted);text-align:center;font-style:italic;margin:16px 4px 0;line-height:1.5}
+
+  .dots{display:flex;justify-content:center;gap:6px;margin-top:18px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:all .25s}
+  .dots i.on{background:var(--rose);width:18px;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="petals"></div>
+
+<main class="card">
+  <!-- 1. pergunta -->
+  <section class="step active" data-step="0">
+    <div class="hero-emoji">🌸</div>
+    <h1 id="title">Duda, quer sair comigo?</h1>
+    <p class="sub">pensa com carinho… mas não demora muito 🙈</p>
+    <div class="answers">
+      <button class="btn" id="yesBtn">SIM ♥</button>
+      <button class="btn" id="noBtn">não</button>
+    </div>
+    <p class="no-msg" id="noMsg"></p>
+  </section>
+
+  <!-- 2. data e hora -->
+  <section class="step" data-step="1">
+    <h1>Então… quando você tá livre? 🗓️</h1>
+    <p class="label">Escolhe um dia</p>
+    <div class="cal">
+      <div class="cal-head">
+        <button class="nav" id="prev" aria-label="Mês anterior">‹</button>
+        <span id="monthLabel"></span>
+        <button class="nav" id="next" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="grid" id="dows"></div>
+      <div class="grid" id="days"></div>
+    </div>
+    <p class="label">Que horas?</p>
+    <div class="chips" id="times"></div>
+    <div style="height:20px"></div>
+    <button class="btn" id="toFood" disabled>Marcar o date ♥</button>
+  </section>
+
+  <!-- 3. comida -->
+  <section class="step" data-step="2">
+    <h1>O que a gente vai comer? 🍽️✨</h1>
+    <p class="sub">escolhe sem medo, eu pago 😌</p>
+    <div class="foods" id="foods"></div>
+    <button class="btn" id="toEnd" disabled>Próximo 💕</button>
+    <button class="btn ghost" id="backDate">voltar</button>
+  </section>
+
+  <!-- 4. final -->
+  <section class="step" data-step="3">
+    <h1 style="font-size:40px">EBAAA!! 💞</h1>
+    <p class="sub">tá marcado, sem volta 😝</p>
+    <div class="summary">
+      <div class="row"><b>📅</b><span id="sDate"></span></div>
+      <div class="row"><b>⏰</b><span id="sTime"></span></div>
+      <div class="row"><b>🍽️</b><span id="sFood"></span></div>
+    </div>
+    <p class="closing">Mal posso esperar pra te ver! 🌹✨</p>
+    <button class="btn" id="sendWa">Me avisa no WhatsApp 💬</button>
+    <p class="footnote">(qualquer um manda mensagem, eu fiz um site inteiro só pra você. não sou igual aos outros xx)</p>
+  </section>
+
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+</main>
+
+<script>
+/* ===== CONFIGURAÇÃO — edite aqui ===== */
+const CONFIG = {
+  nome: "Duda",
+  whatsapp: "",            // seu número com DDI+DDD, ex: "5511999999999" (vazio = ela escolhe o contato)
+  horarios: ["12:00","13:00","15:00","17:00","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30"],
+  comidas: [
+    ["🍕","Pizza"],["🍣","Sushi"],["🍔","Hambúrguer"],
+    ["🍝","Massa"],["🌮","Mexicana"],["🍦","Sorvete"]
+  ],
+  frasesNao: [
+    "tem certeza? 🥺","pensa de novo…","esse botão tá com defeito 🤭",
+    "não aceito não como resposta","tenta o outro botão 👉","impossível clicar aqui 😌"
+  ]
+};
+/* ===================================== */
+
+const $ = s => document.querySelector(s);
+const cap = t => t.charAt(0).toUpperCase()+t.slice(1);
+const state = { step:0, date:null, time:null, food:null };
+$("#title").textContent = `${CONFIG.nome}, quer sair comigo?`;
+
+/* navegação */
+function go(n){
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("active", +s.dataset.step===n));
+  document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on", i===n));
+  state.step=n; window.scrollTo({top:0,behavior:"smooth"});
+  if(navigator.vibrate) navigator.vibrate(12);
+}
+
+/* pétalas */
+const petalSet=["🌸","💗","🌷","✨","💕"];
+function petal(burst){
+  const p=document.createElement("span");
+  p.className="petal";
+  p.textContent=petalSet[Math.random()*petalSet.length|0];
+  p.style.left=Math.random()*100+"vw";
+  p.style.fontSize=(12+Math.random()*16)+"px";
+  p.style.setProperty("--dx",(Math.random()*120-60)+"px");
+  p.style.setProperty("--rot",(Math.random()*540-270)+"deg");
+  p.style.animationDuration=(burst?3+Math.random()*2:7+Math.random()*6)+"s";
+  $("#petals").appendChild(p);
+  p.addEventListener("animationend",()=>p.remove());
+}
+setInterval(()=>petal(false),900);
+const burst=n=>{for(let i=0;i<n;i++) setTimeout(()=>petal(true),i*40)};
+
+/* botão "não" que foge */
+const noBtn=$("#noBtn"); let noCount=0;
+function flee(e){
+  e.preventDefault();
+  const w=noBtn.offsetWidth, h=noBtn.offsetHeight, pad=16;
+  noBtn.classList.add("fleeing");
+  noBtn.style.left=(pad+Math.random()*(innerWidth-w-pad*2))+"px";
+  noBtn.style.top=(pad+60+Math.random()*(innerHeight-h-pad*2-120))+"px";
+  $("#noMsg").textContent=CONFIG.frasesNao[noCount++%CONFIG.frasesNao.length];
+  const yes=$("#yesBtn"); const s=Math.min(1+noCount*.06,1.35);
+  yes.style.transform=`scale(${s})`;
+}
+noBtn.addEventListener("touchstart",flee,{passive:false});
+noBtn.addEventListener("mouseenter",flee);
+noBtn.addEventListener("click",flee);
+
+$("#yesBtn").onclick=()=>{
+  noBtn.style.display="none"; burst(40); go(1);
+};
+
+/* calendário */
+const today=new Date(); today.setHours(0,0,0,0);
+let view=new Date(today.getFullYear(),today.getMonth(),1);
+const dowNames=["D","S","T","Q","Q","S","S"];
+$("#dows").innerHTML=dowNames.map(d=>`<div class="dow">${d}</div>`).join("");
+
+function renderCal(){
+  $("#monthLabel").textContent=cap(view.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}));
+  $("#prev").disabled = view<=new Date(today.getFullYear(),today.getMonth(),1);
+  const first=view.getDay(), total=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  let html="";
+  for(let i=0;i<first;i++) html+="<div></div>";
+  for(let d=1;d<=total;d++){
+    const dt=new Date(view.getFullYear(),view.getMonth(),d);
+    const cls=["day"];
+    if(+dt===+today) cls.push("today");
+    if(state.date && +dt===+state.date) cls.push("sel");
+    html+=`<button class="${cls.join(" ")}" data-d="${d}" ${dt<today?"disabled":""}>${d}</button>`;
+  }
+  $("#days").innerHTML=html;
+}
+$("#days").onclick=e=>{
+  const b=e.target.closest(".day"); if(!b||b.disabled) return;
+  state.date=new Date(view.getFullYear(),view.getMonth(),+b.dataset.d);
+  renderCal(); check1();
+};
+$("#prev").onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
+$("#next").onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
+renderCal();
+
+/* horários */
+$("#times").innerHTML=CONFIG.horarios.map(t=>`<button class="chip" data-t="${t}">${t}</button>`).join("");
+$("#times").onclick=e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll("#times .chip").forEach(c=>c.classList.toggle("sel",c===b));
+  state.time=b.dataset.t; check1();
+};
+function check1(){ $("#toFood").disabled=!(state.date&&state.time) }
+$("#toFood").onclick=()=>go(2);
+
+/* comida */
+$("#foods").innerHTML=CONFIG.comidas.map(([e,n])=>`<button class="food" data-f="${n}"><i>${e}</i>${n}</button>`).join("");
+$("#foods").onclick=e=>{
+  const b=e.target.closest(".food"); if(!b) return;
+  document.querySelectorAll(".food").forEach(c=>c.classList.toggle("sel",c===b));
+  state.food=b.dataset.f; $("#toEnd").disabled=false;
+};
+$("#backDate").onclick=()=>go(1);
+
+/* final */
+$("#toEnd").onclick=()=>{
+  const dateStr=cap(state.date.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}));
+  $("#sDate").textContent=dateStr;
+  $("#sTime").textContent=state.time;
+  $("#sFood").textContent=state.food;
+  go(3); burst(60);
+};
+$("#sendWa").onclick=()=>{
+  const msg=`Aceito sair com você! 💕\n📅 ${$("#sDate").textContent}\n⏰ ${state.time}\n🍽️ ${state.food}`;
+  const base=CONFIG.whatsapp?`https://wa.me/${CONFIG.whatsapp}`:"https://wa.me/";
+  window.open(`${base}?text=${encodeURIComponent(msg)}`,"_blank");
+};
+</script>
+</body>
+</html>
