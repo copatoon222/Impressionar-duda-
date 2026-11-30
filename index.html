@@ -314,7 +314,7 @@ $("#toEnd").onclick=()=>{
 $("#sendWa").onclick=()=>{
   const msg=`Aceito sair com você! 💕 — Delicadinha\n📅 ${$("#sDate").textContent}\n⏰ ${state.time}\n🍽️ ${state.food}`;
   const base=CONFIG.whatsapp?`https://wa.me/${CONFIG.whatsapp}`:"https://wa.me/";
-  window.open(`${base}?text=${encodeURIComponent(msg)}`,"_blank");
+  window.location.href=`${base}?text=${encodeURIComponent(msg)}`;
 };
 </script>
 </body>
