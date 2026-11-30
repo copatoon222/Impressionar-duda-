@@ -24,7 +24,7 @@
                radial-gradient(120% 80% at 100% 100%,#f6d3de 0%,transparent 60%),
                linear-gradient(160deg,var(--bg1),var(--bg2));
     min-height:100dvh;overflow-x:hidden;
-    display:flex;align-items:center;justify-content:center;
+    display:flex;justify-content:center;
     padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
   }
   #petals{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -34,7 +34,7 @@
   }
 
   .card{
-    position:relative;z-index:1;width:100%;max-width:400px;
+    position:relative;z-index:1;width:100%;max-width:400px;margin-block:auto;
     background:var(--card);border-radius:var(--radius);
     box-shadow:0 20px 50px -20px rgba(150,60,90,.35),0 2px 6px rgba(150,60,90,.08);
     padding:32px 22px 26px;
@@ -111,14 +111,49 @@
     padding:16px 8px 12px;cursor:pointer;font:500 14px Inter,sans-serif;color:var(--ink);
     display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .15s;
   }
-  .food i{font-style:normal;font-size:32px;line-height:1}
+  .food i{font-style:normal;font-size:30px;line-height:1}
+  .food small{font-size:11.5px;color:var(--muted);font-weight:400;line-height:1.3;text-align:center}
+  .food{position:relative;text-align:center;line-height:1.25}
   .food.sel{border-color:var(--rose);background:var(--rose-soft);box-shadow:0 0 0 2px var(--rose) inset}
+  .food.sel::after{content:"✓";position:absolute;top:8px;right:10px;width:20px;height:20px;border-radius:50%;
+    background:var(--rose);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .foods>.food:last-of-type:nth-of-type(odd){grid-column:1/-1}
+  .food.proibido{padding-top:34px;border-style:dashed;background:#faf6f7;color:#b9a7ac}
+  .food.proibido i{filter:grayscale(1);opacity:.55}
+  .food.proibido .tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:600;letter-spacing:.4px;
+    background:#3b2a30;color:#fff;border-radius:6px;padding:2px 6px}
+  .food.shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-6px) rotate(-2deg)}40%,80%{transform:translateX(6px) rotate(2deg)}}
+  .cat{font:600 12px Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:22px 2px 10px}
+  .cat:first-child{margin-top:4px}
+
+  /* lista de filmes */
+  .watch{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+  .watch p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+  .watch-add{display:flex;gap:8px}
+  .watch-add input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;
+    padding:0 12px;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);outline:none}
+  .watch-add input:focus{border-color:var(--rose)}
+  .watch-add button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--rose);color:#fff;font:600 14px Inter,sans-serif}
+  .watch ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .watch ul:empty{display:none}
+  .watch li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--chip);
+    border-radius:10px;padding:6px 4px 6px 12px;font-size:14px;word-break:break-word}
+  .watch li button{border:0;background:transparent;color:var(--muted);font-size:20px;width:36px;height:36px;flex:none}
+  .sticky{position:sticky;bottom:12px;z-index:3;margin-top:18px}
+
+  .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);
+    background:#3b2a30;color:#fff;padding:14px 20px;border-radius:16px;font:600 15px Inter,sans-serif;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:all .25s;
+    z-index:20;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* final */
   .summary{background:#fdf5f7;border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin:4px 0 18px}
-  .row{display:flex;align-items:center;gap:14px;padding:12px 0;font-size:16px}
+  .row{display:flex;align-items:flex-start;gap:14px;padding:12px 0;font-size:16px}
   .row+.row{border-top:1px dashed var(--line)}
-  .row b{font-size:22px;width:28px;text-align:center}
+  .row b{font-size:22px;width:28px;text-align:center;flex:none}
+  .row ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;line-height:1.4}
   .closing{font-family:"Playfair Display",serif;font-size:21px;color:var(--rose-dark);text-align:center;margin:0 0 16px}
   .footnote{font-size:11.5px;color:var(--muted);text-align:center;font-style:italic;margin:16px 4px 0;line-height:1.5}
 
@@ -164,10 +199,10 @@
 
   <!-- 3. comida -->
   <section class="step" data-step="2">
-    <h1>O que a gente vai comer? 🍽️✨</h1>
-    <p class="sub">escolhe sem medo, eu pago 😌</p>
-    <div class="foods" id="foods"></div>
-    <button class="btn" id="toEnd" disabled>Próximo 💕</button>
+    <h1>O que a gente vai fazer? ✨</h1>
+    <p class="sub">pode marcar quantos quiser, eu pago 😌</p>
+    <div id="foods"></div>
+    <button class="btn sticky" id="toEnd" disabled>Escolhe pelo menos um 💕</button>
     <button class="btn ghost" id="backDate">voltar</button>
   </section>
 
@@ -178,13 +213,14 @@
     <div class="summary">
       <div class="row"><b>📅</b><span id="sDate"></span></div>
       <div class="row"><b>⏰</b><span id="sTime"></span></div>
-      <div class="row"><b>🍽️</b><span id="sFood"></span></div>
+      <div class="row"><b>💞</b><div id="sFood"></div></div>
     </div>
     <p class="closing">Mal posso esperar pra te ver! 🌹✨</p>
     <a class="btn" id="sendWa" href="https://wa.me/" target="_blank" rel="noopener">Me avisa no WhatsApp 💬</a>
     <p class="footnote">(qualquer um manda mensagem, eu fiz um site inteiro só pra você. não sou igual aos outros 😌💕)</p>
   </section>
 
+  <div class="toast" id="toast" role="status"></div>
   <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
 </main>
 
@@ -194,9 +230,31 @@ const CONFIG = {
   nome: "Delicadinha",
   whatsapp: "5513981270066",            // seu número com DDI+DDD, ex: "5511999999999" (vazio = ela escolhe o contato)
   horarios: ["12:00","13:00","15:00","17:00","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30"],
-  comidas: [
-    ["🍕","Pizza"],["🍣","Sushi"],["🍔","Hambúrguer"],
-    ["🍝","Massa"],["🌮","Mexicana"],["🍦","Sorvete"]
+  encontros: [
+    { cat:"🍔 Pra comer", itens:[
+      { e:"🍟", n:"McDonald's" },
+      { e:"🍣", n:"Hisui", d:"restaurante japonês" },
+      { e:"🥩", n:"Madero", d:"Shopping Praiamar" },
+      { e:"🍗", n:"KFC", d:"balde com tiras" },
+      { e:"🔥", n:"Burgercue" },
+      { e:"🍔", n:"SantaFacul Burger" },
+      { e:"👑", n:"Burger King", proibido:"tá doida? Vc odeia essa merda 😂" }
+    ]},
+    { cat:"🎢 Passeios", itens:[
+      { e:"🍿", n:"Cinépolis", d:"nachos por minha conta" },
+      { e:"🦒", n:"Zoológico de SP" },
+      { e:"🐠", n:"Aquário de SP" },
+      { e:"🤸", n:"Parque de pula-pula" },
+      { e:"🎢", n:"Hopi Hari" },
+      { e:"🌊", n:"Passear em Santos" },
+      { e:"🚲", n:"Bike no Ibirapuera" }
+    ]},
+    { cat:"🛋️ Em casa", itens:[
+      { e:"🎬", n:"Ver filme/série", d:"você escolhe o quê", lista:true }
+    ]},
+    { cat:"🧳 Viagem", itens:[
+      { e:"♨️", n:"Fim de semana em Águas de Lindóia" }
+    ]}
   ],
   frasesNao: [
     "tem certeza? 🥺","pensa de novo…","esse botão tá quebrado 🤭",
@@ -207,13 +265,15 @@ const CONFIG = {
 
 const $ = s => document.querySelector(s);
 const cap = t => t.charAt(0).toUpperCase()+t.slice(1);
-const state = { step:0, date:null, time:null, food:null };
+const state = { step:0, date:null, time:null, picks:new Set(), watch:[] };
+const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $("#title").textContent = `${CONFIG.nome}, quer sair comigo? 💕`;
 
 /* navegação */
 function go(n){
   document.querySelectorAll(".step").forEach(s=>s.classList.toggle("active", +s.dataset.step===n));
   document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on", i===n));
+  $("#toast").classList.remove("show");
   state.step=n; window.scrollTo({top:0,behavior:"smooth"});
   if(navigator.vibrate) navigator.vibrate(12);
 }
@@ -295,22 +355,79 @@ $("#times").onclick=e=>{
 function check1(){ $("#toFood").disabled=!(state.date&&state.time) }
 $("#toFood").onclick=()=>go(2);
 
-/* comida */
-$("#foods").innerHTML=CONFIG.comidas.map(([e,n])=>`<button class="food" data-f="${n}"><i>${e}</i>${n}</button>`).join("");
-$("#foods").onclick=e=>{
+/* encontros */
+let toastT;
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600);
+}
+const allItems=CONFIG.encontros.flatMap(c=>c.itens);
+$("#foods").innerHTML=CONFIG.encontros.map(c=>`
+  <h3 class="cat">${c.cat}</h3>
+  <div class="foods">${c.itens.map(it=>`
+    <button class="food${it.proibido?" proibido":""}" data-f="${esc(it.n)}">
+      ${it.proibido?'<span class="tag">🚫 PROIBIDO</span>':""}
+      <i>${it.e}</i>${esc(it.n)}${it.d?`<small>${esc(it.d)}</small>`:""}
+    </button>`).join("")}
+    ${c.itens.some(i=>i.lista)?`
+    <div class="watch" id="watch" hidden>
+      <p>Anota aqui o que você quer assistir 🍿</p>
+      <form class="watch-add" id="watchForm">
+        <input id="watchInput" placeholder="nome do filme ou série" maxlength="60" autocomplete="off" enterkeyhint="done">
+        <button type="submit">Adicionar</button>
+      </form>
+      <ul id="watchList"></ul>
+    </div>`:""}
+  </div>`).join("");
+
+function updatePicks(){
+  const n=state.picks.size, b=$("#toEnd");
+  b.disabled=!n;
+  b.textContent=n?`Próximo (${n} escolhid${n>1?"os":"o"}) 💕`:"Escolhe pelo menos um 💕";
+}
+$("#foods").addEventListener("click",e=>{
   const b=e.target.closest(".food"); if(!b) return;
-  document.querySelectorAll(".food").forEach(c=>c.classList.toggle("sel",c===b));
-  state.food=b.dataset.f; $("#toEnd").disabled=false;
-};
+  const it=allItems.find(i=>i.n===b.dataset.f);
+  if(it.proibido){
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    if(navigator.vibrate) navigator.vibrate([30,40,30]);
+    toast(it.proibido); return;
+  }
+  const on=!state.picks.has(it.n);
+  on?state.picks.add(it.n):state.picks.delete(it.n);
+  b.classList.toggle("sel",on);
+  if(it.lista) $("#watch").hidden=!on;
+  updatePicks();
+});
+function renderWatch(){
+  $("#watchList").innerHTML=state.watch.map((w,i)=>`<li>🎞️ ${esc(w)}<button type="button" data-i="${i}" aria-label="Remover">×</button></li>`).join("");
+}
+$("#watchForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("#watchInput").value.trim(); if(!v) return;
+  state.watch.push(v); $("#watchInput").value=""; renderWatch();
+});
+$("#watchList").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  state.watch.splice(+b.dataset.i,1); renderWatch();
+});
 $("#backDate").onclick=()=>go(1);
 
 /* final */
 $("#toEnd").onclick=()=>{
+  const pending=$("#watchInput").value.trim();
+  if(pending && state.picks.has("Ver filme/série")){ state.watch.push(pending); $("#watchInput").value=""; renderWatch(); }
   const dateStr=cap(state.date.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}));
+  const picks=allItems.filter(i=>state.picks.has(i.n)).map(i=>{
+    let t=`${i.e} ${i.n}`;
+    if(i.d && !i.lista) t+=` (${i.d})`;
+    if(i.lista && state.watch.length) t+=`: ${state.watch.join(", ")}`;
+    return t;
+  });
   $("#sDate").textContent=dateStr;
   $("#sTime").textContent=state.time;
-  $("#sFood").textContent=state.food;
-  const msg=`Aceito sair com você! 💕 — ${CONFIG.nome}\n📅 ${dateStr}\n⏰ ${state.time}\n🍽️ ${state.food}`;
+  $("#sFood").innerHTML=`<ul>${picks.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`;
+  const msg=`Aceito sair com você! 💕 — ${CONFIG.nome}\n📅 ${dateStr}\n⏰ ${state.time}\n\nO que eu quero fazer:\n${picks.map(p=>"• "+p).join("\n")}`;
   const base=CONFIG.whatsapp?`https://wa.me/${CONFIG.whatsapp}`:"https://wa.me/";
   $("#sendWa").href=`${base}?text=${encodeURIComponent(msg)}`;
   go(3); burst(60);
