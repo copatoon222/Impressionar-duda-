@@ -59,6 +59,7 @@
     box-shadow:0 8px 18px -8px rgba(217,87,127,.7);
     transition:transform .15s,background .2s,opacity .2s;
   }
+  a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
   .btn:active{transform:scale(.97)}
   .btn:disabled{background:#f1e6e9;color:#c4b0b6;box-shadow:none;cursor:not-allowed}
   .btn.ghost{background:transparent;color:var(--muted);box-shadow:none;font-weight:500;min-height:44px;margin-top:6px}
@@ -180,7 +181,7 @@
       <div class="row"><b>🍽️</b><span id="sFood"></span></div>
     </div>
     <p class="closing">Mal posso esperar pra te ver! 🌹✨</p>
-    <button class="btn" id="sendWa">Me avisa no WhatsApp 💬</button>
+    <a class="btn" id="sendWa" href="https://wa.me/" target="_blank" rel="noopener">Me avisa no WhatsApp 💬</a>
     <p class="footnote">(qualquer um manda mensagem, eu fiz um site inteiro só pra você. não sou igual aos outros 😌💕)</p>
   </section>
 
@@ -309,12 +310,10 @@ $("#toEnd").onclick=()=>{
   $("#sDate").textContent=dateStr;
   $("#sTime").textContent=state.time;
   $("#sFood").textContent=state.food;
-  go(3); burst(60);
-};
-$("#sendWa").onclick=()=>{
-  const msg=`Aceito sair com você! 💕 — Delicadinha\n📅 ${$("#sDate").textContent}\n⏰ ${state.time}\n🍽️ ${state.food}`;
+  const msg=`Aceito sair com você! 💕 — ${CONFIG.nome}\n📅 ${dateStr}\n⏰ ${state.time}\n🍽️ ${state.food}`;
   const base=CONFIG.whatsapp?`https://wa.me/${CONFIG.whatsapp}`:"https://wa.me/";
-  window.location.href=`${base}?text=${encodeURIComponent(msg)}`;
+  $("#sendWa").href=`${base}?text=${encodeURIComponent(msg)}`;
+  go(3); burst(60);
 };
 </script>
 </body>
