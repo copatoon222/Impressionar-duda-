@@ -102,6 +102,8 @@
     border-radius:999px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer;
     transition:all .15s;
   }
+  .chip.wide{grid-column:1/-1}
+  .hint{font-size:13px;color:#c4b0b6;margin:0 2px;font-style:italic}
   .chip.sel{background:var(--rose);border-color:var(--rose);color:#fff}
 
   /* comida */
@@ -200,8 +202,11 @@
       <div class="grid" id="dows"></div>
       <div class="grid" id="days"></div>
     </div>
-    <p class="label">Que horas?</p>
+    <p class="label">Começa que horas?</p>
     <div class="chips" id="times"></div>
+    <p class="label">E vai até que horas?</p>
+    <p class="hint" id="endHint">escolhe primeiro o horário de começo 👆</p>
+    <div class="chips" id="endTimes" hidden></div>
     <div style="height:20px"></div>
     <button class="btn" id="toFood" disabled>Marcar nosso encontro ♥</button>
   </section>
@@ -369,9 +374,28 @@ $("#times").innerHTML=CONFIG.horarios.map(t=>`<button class="chip" data-t="${t}"
 $("#times").onclick=e=>{
   const b=e.target.closest(".chip"); if(!b) return;
   document.querySelectorAll("#times .chip").forEach(c=>c.classList.toggle("sel",c===b));
-  state.time=b.dataset.t; check1();
+  state.time=b.dataset.t; state.end=null; renderEnd(); check1();
 };
-function check1(){ $("#toFood").disabled=!(state.date&&state.time) }
+const toMin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m};
+const fmt=m=>`${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+function renderEnd(){
+  $("#endHint").hidden=true; $("#endTimes").hidden=false;
+  const start=toMin(state.time), opts=[];
+  for(let m=start+60; m<=28*60; m+=60) opts.push(m);   // até 04:00 da madrugada
+  $("#endTimes").innerHTML=opts.map(m=>`<button class="chip" data-m="${m}">${fmt(m)}</button>`).join("")
+    +`<button class="chip wide" data-m="livre">sem hora pra acabar 😏</button>`;
+}
+$("#endTimes").onclick=e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  document.querySelectorAll("#endTimes .chip").forEach(c=>c.classList.toggle("sel",c===b));
+  state.end=b.dataset.m; check1();
+};
+function horario(){
+  if(state.end==="livre") return `a partir das ${state.time}, sem hora pra acabar 😏`;
+  const dur=(+state.end-toMin(state.time))/60;
+  return `das ${state.time} às ${fmt(+state.end)} (${dur}h juntos)`;
+}
+function check1(){ $("#toFood").disabled=!(state.date&&state.time&&state.end) }
 $("#toFood").onclick=()=>go(2);
 
 /* encontros */
@@ -466,9 +490,9 @@ $("#toEnd").onclick=()=>{
     return t;
   });
   $("#sDate").textContent=dateStr;
-  $("#sTime").textContent=state.time;
+  $("#sTime").textContent=horario();
   $("#sFood").innerHTML=`<ul>${picks.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`;
-  const msg=`Aceito sair com você! 💕 — ${CONFIG.nome}\n📅 ${dateStr}\n⏰ ${state.time}\n\nO que eu quero fazer:\n${picks.map(p=>"• "+p).join("\n")}`;
+  const msg=`Aceito sair com você! 💕 — ${CONFIG.nome}\n📅 ${dateStr}\n⏰ ${horario()}\n\nO que eu quero fazer:\n${picks.map(p=>"• "+p).join("\n")}`;
   const base=CONFIG.whatsapp?`https://wa.me/${CONFIG.whatsapp}`:"https://wa.me/";
   $("#sendWa").href=`${base}?text=${encodeURIComponent(msg)}`;
   go(3); burst(60);
